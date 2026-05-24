@@ -106,6 +106,8 @@ production-rag-assistant/
 │
 ├── requirements.txt
 └── README.md
+
+
 ⚙️ System Architecture
 Upload Pipeline
 PDF Upload
@@ -117,6 +119,7 @@ Document Chunking
 Embedding Generation
     ↓
 Store Embeddings in ChromaDB
+
 Retrieval Pipeline
 User Query
     ↓
@@ -129,6 +132,7 @@ Retrieve Relevant Chunks
 Send Context to OpenAI LLM
     ↓
 Generate Context-Aware Response
+
 🔄 Conversational Flow
 User Question
     ↓
@@ -143,6 +147,7 @@ OpenAI Response Generation
 Store Conversation in SQLite
     ↓
 Display Answer + Sources
+
 🧩 Chunking Strategy
 
 The uploaded PDF documents are split into smaller chunks before embedding generation.
@@ -283,7 +288,7 @@ OCR Support
 Role-based Access Control
 📈 Scalability Considerations
 
-The system is designed to support:
+## The system is designed to support:
 
 Multiple users
 Multiple documents
@@ -291,19 +296,13 @@ Persistent vector storage
 Modular backend architecture
 Scalable retrieval pipelines
 
-Future production scaling may include:
 
-PostgreSQL
-Redis
-Celery workers
-Kubernetes
-Cloud vector databases
-🎥 Demo Deliverables
-Working Application
-GitHub Repository
-Architecture Diagram
-Demo Video
-Deployment Link
+
+## System Architecture
+
+<img width="960" height="864" alt="diagram-export-25-05-2026-02_26_20" src="https://github.com/user-attachments/assets/f77b385d-d726-4088-8566-24c542741ede" />
+
+
 👨‍💻 Author
 
 Sai Greeshma Kota
