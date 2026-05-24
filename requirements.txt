@@ -1,0 +1,24 @@
+fastapi
+uvicorn
+sqlalchemy
+pydantic
+python-multipart
+passlib[bcrypt]
+python-jose
+aiofiles
+
+# RAG stack
+langchain
+openai
+tiktoken
+faiss-cpu
+
+# async + utils
+httpx
+tenacity
+
+# frontend
+streamlit
+
+# optional vector DB
+chromadb

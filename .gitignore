@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+vectordb/
+uploads/
+rag.db
+.DS_Store
+.streamlit/
