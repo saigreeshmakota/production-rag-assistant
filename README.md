@@ -273,7 +273,7 @@ Conversational Chat Interface
 
 ![alt text](image-3.png)
 
-(Add screenshot here)
+
 
 🚀 Future Improvements
 Streaming Responses
