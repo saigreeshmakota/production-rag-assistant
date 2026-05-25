@@ -1,5 +1,6 @@
 import streamlit as st
 import requests
+import urllib.parse
 
 BASE_URL = "http://127.0.0.1:8000"
 
@@ -194,7 +195,6 @@ if st.session_state.logged_in:
         st.markdown("---")
 
         # ---------- GET DOCUMENTS ---------- #
-
         try:
 
             documents_response = requests.get(
@@ -219,6 +219,8 @@ if st.session_state.logged_in:
 
             documents = []
 
+        # ---------- DOCUMENTS SECTION ---------- #
+
         st.markdown(
             f"## 📄 Uploaded Documents ({len(documents)})"
         )
@@ -229,26 +231,54 @@ if st.session_state.logged_in:
                 "No documents uploaded"
             )
 
+        # ---------- DOCUMENT LIST ---------- #
+
         for doc in documents:
 
-            col1, col2 = st.columns([4,1])
+            # Backend returns filename as string
+            doc_name = doc
 
-            col1.write(f"📄 {doc}")
+            col1, col2 = st.columns([4, 1])
 
-            if col2.button(
-                "❌",
-                key=doc
-            ):
+            with col1:
 
-                requests.delete(
-                    f"{BASE_URL}/documents/{doc}"
-                )
+                st.write(f"📄 {doc_name}")
 
-                st.rerun()
+            with col2:
+
+                if st.button(
+                    "❌",
+                    key=f"delete_{doc_name}"
+                ):
+                    
+                    encoded_filename = urllib.parse.quote(doc_name)
+
+                    response = requests.delete(
+                        f"{BASE_URL}/documents/delete/{encoded_filename}/",
+                        headers={
+                            "Authorization":
+                            f"Bearer {st.session_state.token}"
+                        }
+                    )
+
+                    if response.status_code == 200:
+
+                        st.success(
+                            "Deleted successfully"
+                        )
+
+                        st.rerun()
+
+                    else:
+
+                        st.error(
+                            "Delete failed"
+                        )
 
 else:
 
     menu = "Authentication"
+       
 
 # ---------------- AUTHENTICATION ---------------- #
 

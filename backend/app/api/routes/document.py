@@ -122,16 +122,29 @@ async def list_documents(
 
 # ---------------- DELETE DOCUMENT ---------------- #
 
-@router.delete("/{filename}")
+@router.delete("/delete/{filename:path}/")
 async def remove_document(
-    filename: str
+    filename: str,
+    current_user = Depends(get_current_user)
 ):
+
+    user_email = current_user["email"]
 
     deleted = delete_document(
         filename
     )
 
+    # ---------- REMOVE FROM MEMORY ---------- #
+
     if deleted:
+
+        if user_email in user_documents:
+
+            if filename in user_documents[user_email]:
+
+                user_documents[user_email].remove(
+                    filename
+                )
 
         return {
             "message": "Document deleted successfully"
