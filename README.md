@@ -302,6 +302,15 @@ Scalable retrieval pipelines
 
 <img width="960" height="864" alt="diagram-export-25-05-2026-02_26_20" src="https://github.com/user-attachments/assets/f77b385d-d726-4088-8566-24c542741ede" />
 
+##  live Demo 
+
+https://appuction-rag-assistant-v9ncenjbjjtcfne7ub888t.streamlit.app/
+
+## live Demonstartion of the application 
+https://drive.google.com/file/d/1vJVc_uYnP3y8iqUjd_tAWLRBNdoEtbsB/view?usp=sharing
+
+
+
 
 👨‍💻 Author
 
