@@ -31,9 +31,13 @@ def store_embeddings(
 
         collection.add(
 
-            documents=[chunk],
+            documents=[
+                chunk
+            ],
 
-            embeddings=[embedding],
+            embeddings=[
+                embedding
+            ],
 
             metadatas=[
                 {
@@ -43,6 +47,45 @@ def store_embeddings(
             ],
 
             ids=[
-                f"{filename}_{index}"
+                f"{user_email}_{filename}_{index}"
             ]
         )
+
+def retrieve_documents(
+    query,
+    user_email,
+    n_results=5
+):
+
+    query_embedding = embedding_model.encode(
+        query
+    ).tolist()
+
+    results = collection.query(
+
+        query_embeddings=[
+            query_embedding
+        ],
+
+        n_results=n_results,
+
+        where={
+            "user": user_email
+        }
+    )
+
+    documents = results["documents"][0]
+
+    metadatas = results["metadatas"][0]
+
+    sources = list(set(
+        [
+            meta["source"]
+            for meta in metadatas
+        ]
+    ))
+
+    return {
+        "documents": documents,
+        "sources": sources
+    }        

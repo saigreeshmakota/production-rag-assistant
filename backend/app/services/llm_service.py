@@ -1,6 +1,16 @@
+import os
+
+from dotenv import load_dotenv
+
 from openai import OpenAI
 
-client = OpenAI()
+load_dotenv()
+
+client = OpenAI(
+    api_key=os.getenv("OPENAI_API_KEY"),
+    timeout=60.0,
+    max_retries=3
+)
 
 # ---------------- GENERATE RESPONSE ---------------- #
 
@@ -53,23 +63,32 @@ Provide a detailed and helpful answer
 based ONLY on the document context.
 """
 
-    response = client.chat.completions.create(
+    try:
 
-        model="gpt-3.5-turbo",
+        response = client.chat.completions.create(
 
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
+            model="gpt-3.5-turbo",
 
-        max_tokens=500,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
 
-        temperature=0.7
-    )
+            max_tokens=500,
 
-    return response.choices[0].message.content
+            temperature=0.7
+        )
+
+        return response.choices[0].message.content
+
+    except Exception as e:
+
+        print("\n===== OPENAI ERROR =====")
+        print(str(e))
+
+        return f"OpenAI Error: {str(e)}"
 
 
 # ---------------- STREAM RESPONSE ---------------- #
@@ -123,32 +142,41 @@ Provide a detailed and helpful answer
 based ONLY on the document context.
 """
 
-    response = client.chat.completions.create(
+    try:
 
-        model="gpt-3.5-turbo",
+        response = client.chat.completions.create(
 
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ],
+            model="gpt-3.5-turbo",
 
-        max_tokens=500,
+            messages=[
+                {
+                    "role": "user",
+                    "content": prompt
+                }
+            ],
 
-        temperature=0.7,
+            max_tokens=500,
 
-        stream=True
-    )
+            temperature=0.7,
 
-    full_response = ""
+            stream=True
+        )
 
-    for chunk in response:
+        full_response = ""
 
-        delta = chunk.choices[0].delta.content
+        for chunk in response:
 
-        if delta:
+            delta = chunk.choices[0].delta.content
 
-            full_response += delta
+            if delta:
 
-            yield delta
+                full_response += delta
+
+                yield delta
+
+    except Exception as e:
+
+        print("\n===== STREAM ERROR =====")
+        print(str(e))
+
+        yield f"Error: {str(e)}"

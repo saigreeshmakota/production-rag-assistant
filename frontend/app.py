@@ -544,7 +544,8 @@ elif menu == "Chat":
             headers={
                 "Authorization":
                 f"Bearer {st.session_state.token}"
-            }
+            },
+            timeout=120
         )
 
         if response.status_code == 200:
