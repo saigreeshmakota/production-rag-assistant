@@ -1,5 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel, Field
+from fastapi import APIRouter, Depends, Query
 
 from app.core.security import get_current_user
 from app.services.rag_service import retrieve_relevant_chunks
@@ -9,26 +8,21 @@ from app.services.memory_service import save_message, get_chat_history
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
-class ChatRequest(BaseModel):
-    query: str = Field(min_length=1, max_length=4000)
-    session_id: str = Field(min_length=1, max_length=128)
-
-
 @router.post("/")
 async def chat(
-    request: ChatRequest,
+    query: str = Query(min_length=1, max_length=4000),
+    session_id: str = Query(min_length=1, max_length=128),
     current_user: dict = Depends(get_current_user),
 ):
+    # Keep compatibility with the existing Streamlit frontend, which sends
+    # query and session_id as URL parameters.
     user_email = current_user["email"]
-    history = get_chat_history(request.session_id, user_email)
+    history = get_chat_history(session_id, user_email)
 
-    retrieval = retrieve_relevant_chunks(request.query, user_email)
-    chunks = retrieval["documents"]
-    sources = retrieval["sources"]
+    retrieval = retrieve_relevant_chunks(query, user_email)
+    response = generate_response(query, retrieval["documents"], history)
 
-    response = generate_response(request.query, chunks, history)
+    save_message(session_id, "user", query, user_email)
+    save_message(session_id, "assistant", response, user_email)
 
-    save_message(request.session_id, "user", request.query, user_email)
-    save_message(request.session_id, "assistant", response, user_email)
-
-    return {"answer": response, "sources": sources}
+    return {"answer": response, "sources": retrieval["sources"]}
