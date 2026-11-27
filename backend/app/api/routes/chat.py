@@ -1,81 +1,34 @@
-from fastapi import (
-    APIRouter,
-    Depends
-)
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel, Field
 
-from app.core.security import (
-    get_current_user
-)
+from app.core.security import get_current_user
+from app.services.rag_service import retrieve_relevant_chunks
+from app.services.llm_service import generate_response
+from app.services.memory_service import save_message, get_chat_history
 
-from app.services.rag_service import (
-    retrieve_relevant_chunks
-)
+router = APIRouter(prefix="/chat", tags=["Chat"])
 
-from app.services.llm_service import (
-    generate_response
-)
 
-from app.services.memory_service import (
-    save_message,
-    get_chat_history
-)
+class ChatRequest(BaseModel):
+    query: str = Field(min_length=1, max_length=4000)
+    session_id: str = Field(min_length=1, max_length=128)
 
-router = APIRouter(
-    prefix="/chat",
-    tags=["Chat"]
-)
 
 @router.post("/")
 async def chat(
-    query: str,
-    session_id: str,
-    current_user = Depends(get_current_user)
+    request: ChatRequest,
+    current_user: dict = Depends(get_current_user),
 ):
+    user_email = current_user["email"]
+    history = get_chat_history(request.session_id, user_email)
 
-    print("\n===== CURRENT USER =====")
-
-    print(current_user)
-
-    history = get_chat_history(
-        session_id
-    )
-
-    save_message(
-        session_id,
-        "user",
-        query
-    )
-
-    retrieval = retrieve_relevant_chunks(
-        query,
-        current_user["email"]
-    )
-
+    retrieval = retrieve_relevant_chunks(request.query, user_email)
     chunks = retrieval["documents"]
-
-    print("\n===== RETRIEVAL RESULT =====")
-
-    print(retrieval)
-
-    print("\n===== CHUNKS =====")
-
-    print(chunks)
-
     sources = retrieval["sources"]
 
-    response = generate_response(
-        query,
-        chunks,
-        history
-    )
+    response = generate_response(request.query, chunks, history)
 
-    save_message(
-        session_id,
-        "assistant",
-        response
-    )
+    save_message(request.session_id, "user", request.query, user_email)
+    save_message(request.session_id, "assistant", response, user_email)
 
-    return {
-        "answer": response,
-        "sources": sources
-    }
+    return {"answer": response, "sources": sources}
