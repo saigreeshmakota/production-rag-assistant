@@ -1,15 +1,20 @@
-chat_memory = {}
+from collections import defaultdict
 
-def save_message(session_id, role, content):
+# In-process memory is suitable for this single-instance demo only.
+# Use Redis or a persistent conversation table for multi-worker deployments.
+chat_memory = defaultdict(list)
+MAX_HISTORY_MESSAGES = 12
+MAX_MESSAGE_CHARS = 4000
 
-    if session_id not in chat_memory:
-        chat_memory[session_id] = []
 
-    chat_memory[session_id].append({
+def save_message(session_id: str, role: str, content: str, user_email: str) -> None:
+    key = (user_email, session_id)
+    chat_memory[key].append({
         "role": role,
-        "content": content
+        "content": content[:MAX_MESSAGE_CHARS],
     })
+    chat_memory[key] = chat_memory[key][-MAX_HISTORY_MESSAGES:]
 
-def get_chat_history(session_id):
 
-    return chat_memory.get(session_id, [])
+def get_chat_history(session_id: str, user_email: str) -> list[dict]:
+    return list(chat_memory.get((user_email, session_id), []))
