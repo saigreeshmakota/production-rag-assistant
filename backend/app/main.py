@@ -1,10 +1,10 @@
 from fastapi import FastAPI
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
-from slowapi.util import get_remote_address
 
 from app.core.database import Base, engine
+from app.core.rate_limit import limiter
 from app.models.user import User
 from app.models.chat import ChatMessage
 from app.api.routes.auth import router as auth_router
@@ -12,8 +12,6 @@ from app.api.routes.document import router as document_router
 from app.api.routes.chat import router as chat_router
 
 Base.metadata.create_all(bind=engine)
-
-limiter = Limiter(key_func=get_remote_address, default_limits=["120/minute"])
 
 app = FastAPI(
     title="Production Grade RAG Assistant",
