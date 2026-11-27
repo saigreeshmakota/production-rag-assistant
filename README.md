@@ -1,321 +1,197 @@
-Production Grade Multi-User RAG Assistant
+# Production RAG Assistant
 
-A scalable Retrieval-Augmented Generation (RAG) based conversational AI assistant built using FastAPI, Streamlit, ChromaDB, OpenAI, SQLAlchemy, and SQLite.
+A multi-user Retrieval-Augmented Generation (RAG) application for asking questions about uploaded PDF documents. The project combines a FastAPI backend, Streamlit interface, ChromaDB vector search, Sentence Transformers embeddings, SQLite persistence and an LLM response layer.
 
-This project enables users to:
+## What it demonstrates
 
-Upload multiple PDF documents
-Perform semantic search over uploaded documents
-Ask conversational questions
-Receive AI-generated responses grounded in document context
-Maintain persistent chat history
-Support multi-user authentication and document isolation
-🚀 Features
-🔐 Authentication System
-User Registration
-User Login
-JWT Token Authentication
-Secure Password Hashing using bcrypt
-Multi-user support
-📄 Document Management
-Upload multiple PDF files
-Extract text from PDFs
-Chunk large documents
-Generate embeddings using SentenceTransformers
-Store embeddings in ChromaDB
-User-specific document isolation
-Delete uploaded documents
-🤖 Conversational RAG Chat
-ChatGPT-style conversational interface
-Context-aware responses
-Conversational memory
-Semantic retrieval
-Source citation support
-Multi-document querying
-🧠 AI & Retrieval Pipeline
-SentenceTransformer embeddings
-ChromaDB vector similarity search
-OpenAI LLM integration
-Relevant chunk retrieval
-Context-grounded answer generation
-💾 Persistent Storage
-SQLite database using SQLAlchemy
-Persistent user storage
-Persistent chat history
-Persistent authentication system
-🛠 Tech Stack
-Frontend
-Streamlit
-Backend
-FastAPI
-Database
-SQLite
-SQLAlchemy ORM
-Vector Database
-ChromaDB
-Embedding Model
-SentenceTransformers
-all-MiniLM-L6-v2
-LLM
-OpenAI GPT
-Authentication
-JWT Tokens
-Passlib bcrypt hashing
-📁 Project Structure
+- PDF ingestion and text extraction
+- Recursive text chunking and dense semantic retrieval
+- User-authenticated REST APIs with JWT
+- Context-grounded LLM responses with source names
+- User-scoped conversational history with a bounded context window
+- Basic API rate limiting
+- Pytest, Ruff and GitHub Actions checks
+- Docker Compose setup for the backend API
+
+## Architecture
+
+```mermaid
+flowchart TD
+    U[User] --> UI[Streamlit UI]
+    UI --> API[FastAPI REST API]
+    API --> AUTH[JWT Authentication]
+    API --> INGEST[PDF Ingestion]
+    INGEST --> EXTRACT[PDF Text Extraction]
+    EXTRACT --> CHUNK[Recursive Chunking]
+    CHUNK --> EMBED[Sentence Transformer Embeddings]
+    EMBED --> CHROMA[(ChromaDB)]
+    API --> RETRIEVE[User-filtered Vector Retrieval]
+    RETRIEVE --> CHROMA
+    RETRIEVE --> PROMPT[Context + Bounded Chat History]
+    PROMPT --> LLM[OpenAI Chat Completion]
+    LLM --> ANSWER[Answer + Source Names]
+    API --> SQLITE[(SQLite User Database)]
+```
+
+## Retrieval configuration
+
+The current implementation uses the following code-level configuration:
+
+| Setting | Current value |
+|---|---|
+| Chunking | LangChain `RecursiveCharacterTextSplitter` |
+| Chunk size | 1,000 characters |
+| Chunk overlap | 200 characters |
+| Embedding model | `sentence-transformers/all-MiniLM-L6-v2` |
+| Vector store | ChromaDB persistent local collection |
+| Retrieval | Dense vector similarity search |
+| Top-k | 5 chunks |
+| LLM provider | OpenAI |
+| LLM model in current source | `gpt-3.5-turbo` |
+| Maximum chat history | 12 messages per user/session |
+| JWT expiry | 60 minutes by default; configurable |
+| Rate limiting | 120 requests/minute default; stricter login/register limits |
+
+These are implementation settings, not measured performance claims. No retrieval benchmark or faithfulness score is published yet. The next evaluation milestone is a manually reviewed set of 30 question/answer pairs with Hit Rate@K and answer faithfulness measurements.
+
+## Repository structure
+
+```text
 production-rag-assistant/
-
 ├── backend/
-│
-│   ├── app/
-│   │
-│   │   ├── api/
-│   │   │   └── routes/
-│   │   │       ├── auth.py
-│   │   │       ├── chat.py
-│   │   │       └── document.py
-│   │   │
-│   │   ├── core/
-│   │   │       ├── database.py
-│   │   │       └── security.py
-│   │   │
-│   │   ├── models/
-│   │   │       ├── user.py
-│   │   │       └── chat.py
-│   │   │
-│   │   ├── schemas/
-│   │   │       └── auth.py
-│   │   │
-│   │   ├── services/
-│   │   │       ├── document_service.py
-│   │   │       ├── llm_service.py
-│   │   │       ├── memory_service.py
-│   │   │       ├── rag_service.py
-│   │   │       └── vector_service.py
-│   │   │
-│   │   ├── utils/
-│   │   │       └── chunking.py
-│   │   │
-│   │   └── main.py
-│   │
-│   ├── uploads/
-│   ├── vectordb/
-│   └── rag.db
-│
-├── frontend/
-│   └── app.py
-│
-├── requirements.txt
-└── README.md
+│   └── app/
+│       ├── api/routes/       # Authentication, documents and chat endpoints
+│       ├── core/             # Database, JWT security and rate limits
+│       ├── models/           # SQLAlchemy models
+│       ├── schemas/          # API schemas
+│       ├── services/         # PDF, LLM, memory and retrieval services
+│       └── utils/            # Text chunking
+├── frontend/                 # Streamlit application
+├── tests/                    # Unit tests
+├── .github/workflows/        # GitHub Actions
+├── Dockerfile
+├── docker-compose.yml
+└── requirements.txt
+```
 
+## Run locally
 
-⚙️ System Architecture
-Upload Pipeline
-PDF Upload
-    ↓
-PDF Text Extraction
-    ↓
-Document Chunking
-    ↓
-Embedding Generation
-    ↓
-Store Embeddings in ChromaDB
+### 1. Clone and create a virtual environment
 
-Retrieval Pipeline
-User Query
-    ↓
-Generate Query Embedding
-    ↓
-Semantic Search in ChromaDB
-    ↓
-Retrieve Relevant Chunks
-    ↓
-Send Context to OpenAI LLM
-    ↓
-Generate Context-Aware Response
-
-🔄 Conversational Flow
-User Question
-    ↓
-Retrieve Chat History
-    ↓
-Retrieve Relevant Chunks
-    ↓
-Construct Prompt
-    ↓
-OpenAI Response Generation
-    ↓
-Store Conversation in SQLite
-    ↓
-Display Answer + Sources
-
-🧩 Chunking Strategy
-
-The uploaded PDF documents are split into smaller chunks before embedding generation.
-
-Why Chunking?
-
-Large documents cannot be directly processed efficiently by embedding models or LLMs.
-
-Chunking improves:
-
-Retrieval accuracy
-Semantic relevance
-Context quality
-Token efficiency
-Strategy Used
-Fixed-size chunking
-Sequential text splitting
-Optimized chunk sizes for semantic search
-🔍 Retrieval Strategy
-
-The application uses:
-
-Dense vector embeddings
-Cosine similarity search
-ChromaDB semantic retrieval
-Retrieval Process
-Convert query into embedding
-Search nearest vectors in ChromaDB
-Retrieve top relevant chunks
-Send chunks to OpenAI model
-💬 Conversational Memory
-
-Chat history is stored in SQLite using SQLAlchemy.
-
-Benefits
-Persistent conversations
-Context-aware follow-up questions
-Better user experience
-Multi-session memory
-🔐 Authentication Flow
-User Login
-    ↓
-Validate Credentials
-    ↓
-Generate JWT Token
-    ↓
-Store Token in Frontend Session
-    ↓
-Authenticated API Requests
-📦 Installation
-1️⃣ Clone Repository
-git clone <repository-url>
+```bash
+git clone https://github.com/saigreeshmakota/production-rag-assistant.git
 cd production-rag-assistant
-2️⃣ Create Virtual Environment
-python -m venv venv
-3️⃣ Activate Virtual Environment
-Mac/Linux
-source venv/bin/activate
-Windows
-venv\Scripts\activate
-4️⃣ Install Dependencies
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-🔑 Environment Variables
+```
 
-Create a .env file inside backend:
+### 2. Configure environment variables
 
+Create `backend/.env` with:
+
+```env
 OPENAI_API_KEY=your_openai_api_key
-SECRET_KEY=your_secret_key
-▶️ Running the Application
-Start Backend
+SECRET_KEY=generate-a-random-secret-of-at-least-32-characters
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+DATABASE_URL=sqlite:///./rag.db
+```
+
+Generate a secret with:
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Never commit `.env` or API keys.
+
+### 3. Start the API
+
+```bash
 cd backend
 uvicorn app.main:app --reload
+```
 
-Backend runs at:
+API documentation: http://127.0.0.1:8000/docs
 
-http://127.0.0.1:8000
-Start Frontend
-cd frontend
-streamlit run app.py
+### 4. Start the Streamlit frontend
 
-Frontend runs at:
+Open a second terminal from the repository root, activate the virtual environment, then run:
 
-http://localhost:8501
-📚 API Endpoints
-Authentication
-Register User
-POST /auth/register
-Login User
-POST /auth/login
-Documents
-Upload Documents
-POST /documents/upload
-Get Uploaded Documents
-GET /documents
-Delete Document
-DELETE /documents/{filename}
-Chat
-Chat with Documents
-POST /chat
-🧪 Example Questions
-AI Research PDF
-Summarize the PDF
-What is Artificial Intelligence?
-Explain machine learning
-What are the applications of AI?
-Explain NLP from the document
-Assessment PDF
-What are the mandatory APIs?
-What are the technical expectations?
-Explain the core requirements
-What documentation is required?
-📸 Screenshots
-Login Page
+```bash
+streamlit run frontend/app.py
+```
 
-![alt text](image-1.png)
+The frontend expects the API at `http://127.0.0.1:8000`.
 
-Upload Interface
+## Run with Docker Compose
 
-![alt text](image-2.png)
+The Compose setup starts the FastAPI backend and persists the SQLite database, uploaded files and ChromaDB data in Docker volumes. The Streamlit frontend is still started locally using the command above.
 
+Create a root `.env` file from the example and configure real values:
 
-Conversational Chat Interface
+```bash
+cp .env.example .env
+```
 
-![alt text](image-3.png)
+Then run:
 
+```bash
+docker compose up --build
+```
 
+Open http://127.0.0.1:8000/docs. Do not use the placeholder API key or placeholder JWT secret for a real deployment.
 
-🚀 Future Improvements
-Streaming Responses
-Docker Compose
-PostgreSQL Integration
-Redis Caching
-Background Task Queues
-Cloud Deployment
-Advanced Hybrid Search
-Citation Highlighting
-OCR Support
-Role-based Access Control
-📈 Scalability Considerations
+## Tests and code quality
 
-## The system is designed to support:
+The current automated unit tests cover:
+- Empty input and configured chunk boundaries
+- Chunk overlap configuration
+- Chat history isolation between users
+- Bounded conversational memory
 
-Multiple users
-Multiple documents
-Persistent vector storage
-Modular backend architecture
-Scalable retrieval pipelines
+Run locally from the repository root:
 
+```bash
+PYTHONPATH=backend pytest -q
+ruff check backend/app tests --select E4,E7,E9
+```
 
+GitHub Actions runs these checks on pushes and pull requests. The test suite currently focuses on deterministic unit tests; API integration tests for authentication, uploads, retrieval and document ownership remain to be added.
 
-## System Architecture
+## Security and current limitations
 
-<img width="960" height="864" alt="diagram-export-25-05-2026-02_26_20" src="https://github.com/user-attachments/assets/f77b385d-d726-4088-8566-24c542741ede" />
+This is a learning and portfolio project, not a production security certification.
 
-##  live Demo 
+- JWT signing requires a `SECRET_KEY` of at least 32 characters. Tokens expire after 60 minutes by default.
+- Rate limiting currently uses in-process memory. Use a shared Redis-backed limiter before deploying multiple workers or replicas.
+- Chat memory is currently in-process and is not durable across server restarts. The history is scoped by user and session and capped at 12 messages.
+- SQLite and a local ChromaDB directory are suitable for a small demo, not high-concurrency multi-instance workloads. A production deployment should consider PostgreSQL and a managed or clustered vector database.
+- Document ownership and deletion need additional persistence and per-user file-path hardening before exposing the service to untrusted users.
+- The current RAG retrieval is dense-vector-only. Hybrid BM25/vector retrieval and reranking are planned, not yet implemented.
+- The current LLM call uses the OpenAI `gpt-3.5-turbo` model. Provider switching and a local Ollama fallback are future improvements, not current features.
+- The API Compose service is containerized; the Streamlit frontend is currently run separately.
 
-https://appuction-rag-assistant-v9ncenjbjjtcfne7ub888t.streamlit.app/
+## Roadmap
 
-## live Demonstartion of the application 
-https://drive.google.com/file/d/1vJVc_uYnP3y8iqUjd_tAWLRBNdoEtbsB/view?usp=sharing
+- Add robust per-user document metadata and safe upload/delete paths
+- Add auth, upload, retrieval and cross-user isolation integration tests
+- Build a 30-question retrieval and answer-faithfulness evaluation set
+- Compare dense retrieval with hybrid BM25 + vector search or reranking
+- Make LLM providers configurable and add an optional local-model adapter
+- Add PostgreSQL/Redis deployment profiles and production observability
 
+## Screenshots
 
+![Login page](image-1.png)
+![Document upload](image-2.png)
+![Chat interface](image-3.png)
 
+## Demo
 
-👨‍💻 Author
+- Live application: https://appuction-rag-assistant-v9ncenjbjjtcfne7ub888t.streamlit.app/
+- Video demonstration: https://drive.google.com/file/d/1vJVc_uYnP3y8iqUjd_tAWLRBNdoEtbsB/view?usp=sharing
 
-Sai Greeshma Kota
+## License
 
-📄 License
-
-This project is for educational and assessment purposes.
+MIT License. See [LICENSE](LICENSE).
