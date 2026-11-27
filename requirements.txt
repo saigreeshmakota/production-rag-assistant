@@ -1,24 +1,27 @@
 fastapi
-uvicorn
+uvicorn[standard]
 sqlalchemy
 pydantic
 python-multipart
 passlib[bcrypt]
-python-jose
+python-jose[cryptography]
 aiofiles
+python-dotenv
+slowapi
 
-# RAG stack
+# Retrieval and LLM
 langchain
+langchain-text-splitters
 openai
 tiktoken
-faiss-cpu
+chromadb
+sentence-transformers
 
-# async + utils
-httpx
-tenacity
-
-# frontend
+# Frontend
 streamlit
 
-# optional vector DB
-chromadb
+# Test and quality
+pytest
+pytest-cov
+httpx
+ruff
