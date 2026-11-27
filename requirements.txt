@@ -8,6 +8,7 @@ python-jose[cryptography]
 aiofiles
 python-dotenv
 slowapi
+PyMuPDF
 
 # Retrieval and LLM
 langchain
