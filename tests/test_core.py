@@ -1,5 +1,5 @@
 from app.utils.chunking import chunk_text, CHUNK_SIZE, CHUNK_OVERLAP
-from app.services.memory_service import save_message, get_chat_history, chat_memory
+from app.services.memory_service import save_message, get_chat_history
 
 
 def test_empty_text_returns_no_chunks():
