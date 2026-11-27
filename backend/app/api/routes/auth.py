@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from app.schemas.auth import UserRegister, UserLogin
 from app.models.user import User
 from app.core.database import get_db
+from app.core.rate_limit import limiter
 from app.core.security import hash_password, verify_password, create_access_token
-from app.main import limiter
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
