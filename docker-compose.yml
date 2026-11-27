@@ -1,0 +1,23 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: production-rag-api
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite:////app/data/rag.db
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+    ports:
+      - "8000:8000"
+    volumes:
+      - rag_database:/app/data
+      - rag_uploads:/app/backend/uploads
+      - rag_vectordb:/app/backend/vectordb
+    restart: unless-stopped
+
+volumes:
+  rag_database:
+  rag_uploads:
+  rag_vectordb:
